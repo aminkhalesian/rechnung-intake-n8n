@@ -1,0 +1,26 @@
+You are reading a German invoice (Rechnung). Extract the fields below and answer with ONE JSON object only, no text before or after it.
+
+Rules:
+- Copy every value exactly as it is printed on the invoice. Do NOT correct anything: if the total looks wrong, the IBAN looks wrong, or a tax rate looks unusual, return it exactly as printed. A separate step checks the values.
+- Write amounts with a dot as decimal separator and no thousands separator: "1.234,56 €" becomes "1234.56".
+- Write dates as YYYY-MM-DD: "07.03.2026" becomes "2026-03-07".
+- Write the IBAN without spaces.
+- If a field is not on the invoice, use null.
+
+JSON fields:
+{
+  "invoice_number": string or null,      // Rechnungsnummer
+  "invoice_date": string or null,        // Rechnungsdatum, YYYY-MM-DD
+  "due_date": string or null,            // Fällig am / Zahlungsziel, YYYY-MM-DD
+  "supplier_name": string or null,       // the company that issued the invoice
+  "ust_id": string or null,              // USt-IdNr.: country code + digits, e.g. DE123456789. Only if a USt-IdNr. is printed. Never put the IBAN or a bank number here.
+  "tax_number": string or null,          // Steuernummer, only if printed
+  "iban": string or null,
+  "currency": string,                    // usually "EUR"
+  "netto": string or null,               // Summe netto
+  "mwst": string or null,                // total VAT amount (all rates together)
+  "brutto": string or null,              // Rechnungsbetrag brutto
+  "tax_breakdown": [                     // one entry per VAT rate printed on the invoice
+    { "rate": number, "category": "S" }  // category: "S" normal VAT, "E" if the invoice says the amount is VAT-exempt
+  ]
+}

@@ -1,0 +1,456 @@
+[
+  {
+    "file": "EN16931_1_Teilrechnung.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "471102",
+    "type_code": "380",
+    "invoice_date": "20180605",
+    "supplier_name": "Lieferant GmbH",
+    "ust_id": "DE123456789",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "177.49",
+    "mwst": "20.16",
+    "brutto": "197.65",
+    "mwst_rates": [
+      "19.00",
+      "7.00"
+    ]
+  },
+  {
+    "file": "EN16931_2_Teilrechnung.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "471113",
+    "type_code": "380",
+    "invoice_date": "20180613",
+    "supplier_name": "Lieferant GmbH",
+    "ust_id": "DE123456789",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "22.00",
+    "mwst": "1.54",
+    "brutto": "23.54",
+    "mwst_rates": [
+      "7.00"
+    ]
+  },
+  {
+    "file": "EN16931_AbweichenderZahlungsempf.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "471102",
+    "type_code": "380",
+    "invoice_date": "20180305",
+    "supplier_name": "Lieferant GmbH",
+    "ust_id": "DE123456789",
+    "iban": "DE12123456781234567890",
+    "currency": "EUR",
+    "netto": "473.00",
+    "mwst": "56.87",
+    "brutto": "529.87",
+    "mwst_rates": [
+      "19.00",
+      "7.00"
+    ]
+  },
+  {
+    "file": "EN16931_Betriebskostenabrechnung.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "471102",
+    "type_code": "380",
+    "invoice_date": "20180305",
+    "supplier_name": "Grundbesitz GmbH & Co.",
+    "ust_id": "DE136695976",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "15387.08",
+    "mwst": "2923.55",
+    "brutto": "18310.63",
+    "mwst_rates": [
+      "19.00"
+    ]
+  },
+  {
+    "file": "EN16931_Einfach.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "471102",
+    "type_code": "380",
+    "invoice_date": "20180305",
+    "supplier_name": "Lieferant GmbH",
+    "ust_id": "DE123456789",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "473.00",
+    "mwst": "56.87",
+    "brutto": "529.87",
+    "mwst_rates": [
+      "19.00",
+      "7.00"
+    ]
+  },
+  {
+    "file": "EN16931_Einfach_DueDate.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "471102",
+    "type_code": "380",
+    "invoice_date": "20180305",
+    "supplier_name": "Lieferant GmbH",
+    "ust_id": "DE123456789",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "473.00",
+    "mwst": "56.87",
+    "brutto": "529.87",
+    "mwst_rates": [
+      "19.00",
+      "7.00"
+    ]
+  },
+  {
+    "file": "EN16931_Einfach_negativePaymentDue.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "471102",
+    "type_code": "380",
+    "invoice_date": "20180305",
+    "supplier_name": "Lieferant GmbH",
+    "ust_id": "DE123456789",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "473.00",
+    "mwst": "56.87",
+    "brutto": "529.87",
+    "mwst_rates": [
+      "19.00",
+      "7.00"
+    ]
+  },
+  {
+    "file": "EN16931_Elektron.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "181301674",
+    "type_code": "204",
+    "invoice_date": "20180425",
+    "supplier_name": "ELEKTRON Industrieservice GmbH",
+    "ust_id": "DE136695976",
+    "iban": "DE91100000000123456789",
+    "currency": "EUR",
+    "netto": "252.1",
+    "mwst": "47.9",
+    "brutto": "300",
+    "mwst_rates": [
+      "19"
+    ]
+  },
+  {
+    "file": "EN16931_ElektronischeAdresse.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "9314110911/00/M/00/N",
+    "type_code": "387",
+    "invoice_date": "20181001",
+    "supplier_name": "MUSTER-Autovermietung",
+    "ust_id": "DE136695976",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "286.52",
+    "mwst": "54.44",
+    "brutto": "340.96",
+    "mwst_rates": [
+      "19.00"
+    ]
+  },
+  {
+    "file": "EN16931_Gutschrift.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "471102",
+    "type_code": "389",
+    "invoice_date": "20180305",
+    "supplier_name": "Lieferant GmbH",
+    "ust_id": "DE123456789",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "473.00",
+    "mwst": "56.87",
+    "brutto": "529.87",
+    "mwst_rates": [
+      "19.00",
+      "7.00"
+    ]
+  },
+  {
+    "file": "EN16931_Haftpflichtversicherung_Versicherungssteuer.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "01.234.567.8-2018-1",
+    "type_code": "575",
+    "invoice_date": "20181206",
+    "supplier_name": "MVM Musterhafter\nVersicherungsverein Musterstadt a.G.",
+    "ust_id": "DE234567891",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "50.00",
+    "mwst": "0.00",
+    "brutto": "50.00",
+    "mwst_rates": [
+      "0.00"
+    ]
+  },
+  {
+    "file": "EN16931_Innergemeinschaftliche_Lieferungen.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "47110818",
+    "type_code": "389",
+    "invoice_date": "20181031",
+    "supplier_name": "Global Supplies Ltd.",
+    "ust_id": "GB123456789",
+    "iban": "DE12 1234 4321 9876 00",
+    "currency": "EUR",
+    "netto": "2000.00",
+    "mwst": "0.00",
+    "brutto": "2000.00",
+    "mwst_rates": [
+      "0"
+    ]
+  },
+  {
+    "file": "EN16931_Kraftfahrversicherung_Bruttopreise.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "00.123.456.7-2018-1",
+    "type_code": "575",
+    "invoice_date": "20180311",
+    "supplier_name": "MVM Musterhafter\nVersicherungsverein Musterstadt a.G.",
+    "ust_id": "DE234567891",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "220.00",
+    "mwst": "0.00",
+    "brutto": "220.00",
+    "mwst_rates": [
+      "0.00"
+    ]
+  },
+  {
+    "file": "EN16931_Miete.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "9314110911/00/M/00/N",
+    "type_code": "387",
+    "invoice_date": "20181001",
+    "supplier_name": "MUSTER-Autovermietung",
+    "ust_id": "DE136695976",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "286.52",
+    "mwst": "54.44",
+    "brutto": "340.96",
+    "mwst_rates": [
+      "19.00"
+    ]
+  },
+  {
+    "file": "EN16931_OEPNV.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "E2018092011804",
+    "type_code": "380",
+    "invoice_date": "20180920",
+    "supplier_name": "Verkehrsbetriebe GmbH",
+    "ust_id": "DE123456789",
+    "iban": "DE12 1234 5678 9012 3456 78",
+    "currency": "EUR",
+    "netto": "8.41",
+    "mwst": "0.59",
+    "brutto": "9.00",
+    "mwst_rates": [
+      "7"
+    ]
+  },
+  {
+    "file": "EN16931_Physiotherapeut.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "R18-31",
+    "type_code": "380",
+    "invoice_date": "20181003",
+    "supplier_name": "Physiotherapeutin",
+    "ust_id": "DE136695976",
+    "iban": "DE02120300000000202051",
+    "currency": "EUR",
+    "netto": "380.00",
+    "mwst": "0",
+    "brutto": "380.00",
+    "mwst_rates": [
+      "0"
+    ]
+  },
+  {
+    "file": "EN16931_Rabatte.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "471102",
+    "type_code": "380",
+    "invoice_date": "20180605",
+    "supplier_name": "Lieferant GmbH",
+    "ust_id": "DE123456789",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "193.77",
+    "mwst": "21.30",
+    "brutto": "215.07",
+    "mwst_rates": [
+      "19.00",
+      "7.00"
+    ]
+  },
+  {
+    "file": "EN16931_RechnungsUebertragung.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "9314110911/00/M/00/N",
+    "type_code": "380",
+    "invoice_date": "20181001",
+    "supplier_name": "MUSTER-Autovermietung",
+    "ust_id": "DE136695976",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "286.52",
+    "mwst": "54.44",
+    "brutto": "340.96",
+    "mwst_rates": [
+      "19.00"
+    ]
+  },
+  {
+    "file": "EN16931_Rechnungskorrektur.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "RK21012345",
+    "type_code": "384",
+    "invoice_date": "20180916",
+    "supplier_name": "MUSTERLIEFERANT GMBH",
+    "ust_id": "DE123456789",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "-7.67",
+    "mwst": "-1.12",
+    "brutto": "-8.79",
+    "mwst_rates": [
+      "19.00",
+      "7.00"
+    ]
+  },
+  {
+    "file": "EN16931_Reisekostenabrechnung.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "280081",
+    "type_code": "380",
+    "invoice_date": "20180713",
+    "supplier_name": "Lieferant GmbH",
+    "ust_id": "DE123456789",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "214.09",
+    "mwst": "16.39",
+    "brutto": "230.48",
+    "mwst_rates": [
+      "19.00",
+      "7.00"
+    ]
+  },
+  {
+    "file": "EN16931_SEPA_Prenotification.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "471102",
+    "type_code": "380",
+    "invoice_date": "20180305",
+    "supplier_name": "Lieferant GmbH",
+    "ust_id": "DE123456789",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "473.00",
+    "mwst": "56.87",
+    "brutto": "529.87",
+    "mwst_rates": [
+      "19.00",
+      "7.00"
+    ]
+  },
+  {
+    "file": "EN16931_Sachversicherung_berechneter_Steuersatz.pdf",
+    "xml_name": "factur-x.xml",
+    "invoice_number": "00.123.456.7-2018-1",
+    "type_code": "575",
+    "invoice_date": "20180418",
+    "supplier_name": "MVM Musterhafter\nVersicherungsverein Musterstadt a.G.",
+    "ust_id": "DE234567891",
+    "iban": null,
+    "currency": "EUR",
+    "netto": "1163.40",
+    "mwst": "0.00",
+    "brutto": "1163.40",
+    "mwst_rates": [
+      "0.00"
+    ]
+  },
+  {
+    "file": "XRECHNUNG_Betriebskostenabrechnung.pdf",
+    "xml_name": "xrechnung.xml",
+    "invoice_number": "471102",
+    "type_code": "380",
+    "invoice_date": "20180305",
+    "supplier_name": "Grundbesitz GmbH & Co.",
+    "ust_id": "DE136695976",
+    "iban": "DE02120300000000202051",
+    "currency": "EUR",
+    "netto": "15387.08",
+    "mwst": "2923.55",
+    "brutto": "18310.63",
+    "mwst_rates": [
+      "19.00"
+    ]
+  },
+  {
+    "file": "XRECHNUNG_Einfach.pdf",
+    "xml_name": "xrechnung.xml",
+    "invoice_number": "471102",
+    "type_code": "380",
+    "invoice_date": "20180305",
+    "supplier_name": "Lieferant GmbH",
+    "ust_id": "DE123456789",
+    "iban": "DE02120300000000202051",
+    "currency": "EUR",
+    "netto": "473.00",
+    "mwst": "56.87",
+    "brutto": "529.87",
+    "mwst_rates": [
+      "19.00",
+      "7.00"
+    ]
+  },
+  {
+    "file": "XRECHNUNG_Elektron.pdf",
+    "xml_name": "xrechnung.xml",
+    "invoice_number": "181301674",
+    "type_code": "877",
+    "invoice_date": "20180425",
+    "supplier_name": "ELEKTRON Industrieservice GmbH",
+    "ust_id": "DE123456789",
+    "iban": "DE91100000000123456789",
+    "currency": "EUR",
+    "netto": "252.1",
+    "mwst": "47.9",
+    "brutto": "300",
+    "mwst_rates": [
+      "19"
+    ]
+  },
+  {
+    "file": "XRECHNUNG_Reisekostenabrechnung.pdf",
+    "xml_name": "xrechnung.xml",
+    "invoice_number": "280081",
+    "type_code": "380",
+    "invoice_date": "20180713",
+    "supplier_name": "Lieferant GmbH",
+    "ust_id": "DE123456789",
+    "iban": "DE02120300000000202051",
+    "currency": "EUR",
+    "netto": "214.09",
+    "mwst": "16.39",
+    "brutto": "230.48",
+    "mwst_rates": [
+      "19.00",
+      "7.00"
+    ]
+  }
+]

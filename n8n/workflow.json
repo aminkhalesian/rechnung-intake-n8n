@@ -1,0 +1,763 @@
+{
+  "name": "rechnung-intake – main",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -32
+      ],
+      "id": "5db78e12-7de0-4d2d-97e5-f9708e8e200f",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/Users/amin/.n8n-files/*/*.pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        -32
+      ],
+      "id": "94d1a46c-aad8-4b95-97c8-69c7a6b9f236",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node: \"Extract embedded XML\"\n// Mode: Run Once for All Items\n// Needs n8n started with:  NODE_FUNCTION_ALLOW_BUILTIN=zlib npx n8n\n//\n// Input:  items with a binary property \"data\" (a PDF)\n// Output: one item per file: file_name, has_xml, xml, embedded_files, error\n\nconst zlib = require('zlib');\n\nfunction extractEmbeddedXml(buf) {\n  const s = buf.toString('latin1');            // 1 character = 1 byte, safe for searching\n  const candidates = [];\n  const streamRe = /stream\\r?\\n/g;\n  let m;\n  while ((m = streamRe.exec(s)) !== null) {\n    const dataStart = m.index + m[0].length;\n    const objPos = s.lastIndexOf(' obj', m.index);   // start of this PDF object\n    if (objPos === -1) continue;\n    const dict = s.slice(objPos, m.index);          // the object's dictionary\n    const endPos = s.indexOf('endstream', dataStart);\n    if (endPos === -1) break;\n    let raw = buf.subarray(dataStart, endPos);\n    if (raw[raw.length - 1] === 0x0a) raw = raw.subarray(0, raw.length - 1);  // trailing \\n\n    if (raw[raw.length - 1] === 0x0d) raw = raw.subarray(0, raw.length - 1);  // trailing \\r\n    if (/\\/Type\\s*\\/EmbeddedFile/.test(dict)) {\n      candidates.push({ raw, flate: /\\/FlateDecode/.test(dict) });\n    }\n    // jump past \"endstream\", otherwise its \"stream\" is read as a new stream\n    streamRe.lastIndex = endPos + 'endstream'.length;\n  }\n  for (const c of candidates) {\n    let data;\n    try {\n      data = c.flate ? zlib.inflateSync(c.raw) : c.raw;\n    } catch (e) {\n      try { data = zlib.inflateRawSync(c.raw); } catch (e2) { continue; }\n    }\n    const text = data.toString('utf8').replace(/^\\uFEFF/, '');\n    if (/CrossIndustryInvoice|<Invoice[\\s>]|<ubl:Invoice/.test(text)) {\n      return { has_xml: true, xml: text, embedded_files: candidates.length };\n    }\n  }\n  return { has_xml: false, xml: null, embedded_files: candidates.length };\n}\n\nconst items = $input.all();\nconst out = [];\nfor (let i = 0; i < items.length; i++) {\n  const fileName = items[i].binary?.data?.fileName ?? `item_${i}`;\n  try {\n    const buf = await this.helpers.getBinaryDataBuffer(i, 'data');\n    // keep the original PDF (binary) on the item: the AI branch sends it to Claude\n    out.push({ json: { file_name: fileName, ...extractEmbeddedXml(buf), error: null }, binary: items[i].binary });\n  } catch (e) {\n    // one broken file must not stop the whole run\n    out.push({ json: { file_name: fileName, has_xml: false, xml: null, embedded_files: 0, error: e.message }, binary: items[i].binary });\n  }\n}\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -32
+      ],
+      "id": "b504adf8-713f-486b-bb93-b58753eecefd",
+      "name": "Extract embedded XML"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9c2fe9bb-0501-489a-bb81-281d8a681853",
+              "leftValue": "={{ $json.has_xml }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        -32
+      ],
+      "id": "6555ba31-c54a-44c5-bd63-610dca56dad7",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node: \"Parse invoice XML\"\n// Mode: Run Once for All Items\n//\n// Input:  items from \"Extract embedded XML\" (file_name, has_xml, xml)\n// Output: one item per file with the fields of the `invoices` table,\n//         plus type_code and parse_error. Values are read exactly as written\n//         in the XML; checking them is the job of the validation step.\n//\n// Format: ZUGFeRD 2.x / Factur-X / XRechnung in CII syntax (CrossIndustryInvoice).\n\n// ---- small helpers (work with any namespace prefix: ram:, rsm:, or none)\nconst tag = name => `(?:[A-Za-z0-9_]+:)?${name}`;\n\nfunction block(xml, name) {                    // inner XML of the first <name>...</name>\n  const re = new RegExp(`<${tag(name)}(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</${tag(name)}>`);\n  const m = xml && xml.match(re);\n  return m ? m[1] : null;\n}\nfunction blocks(xml, name) {                   // inner XML of every <name>...</name>\n  const re = new RegExp(`<${tag(name)}(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</${tag(name)}>`, 'g');\n  return xml ? [...xml.matchAll(re)].map(m => m[1]) : [];\n}\nfunction decode(s) {\n  return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '\"')\n          .replace(/&apos;/g, \"'\").replace(/&amp;/g, '&').trim();\n}\nfunction text(xml, name, attrFilter) {         // text of the first <name> (optionally with an attribute)\n  if (!xml) return null;\n  const attr = attrFilter ? `\\\\s[^>]*${attrFilter}[^>]*` : '(?:\\\\s[^>]*)?';\n  const re = new RegExp(`<${tag(name)}${attr}>([^<]*)</${tag(name)}>`);\n  const m = xml.match(re);\n  return m ? decode(m[1]) : null;\n}\nfunction isoDate(s) {                          // CII format 102 = YYYYMMDD\n  return s && /^\\d{8}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : null;\n}\n\nfunction parseCii(xml) {\n  if (!/CrossIndustryInvoice/.test(xml)) throw new Error('not a CII (CrossIndustryInvoice) document');\n\n  const doc = block(xml, 'ExchangedDocument');\n  const seller = block(xml, 'SellerTradeParty');\n  const settlement = block(xml, 'ApplicableHeaderTradeSettlement');\n  const totals = block(settlement, 'SpecifiedTradeSettlementHeaderMonetarySummation');\n  const currency = text(settlement, 'InvoiceCurrencyCode') || 'EUR';\n\n  // TaxTotalAmount can appear twice (invoice currency and accounting currency)\n  const taxTotal = text(totals, 'TaxTotalAmount', `currencyID=\"${currency}\"`)\n                ?? text(totals, 'TaxTotalAmount');\n\n  // one entry per VAT group on the invoice: rate + category\n  // categories: S standard, Z zero rated, E exempt, AE reverse charge, K intra-EU, G export, O outside scope\n  const taxBreakdown = blocks(settlement, 'ApplicableTradeTax').map(t => ({\n    rate: text(t, 'RateApplicablePercent') === null ? null : Number(text(t, 'RateApplicablePercent')),\n    category: text(t, 'CategoryCode'),\n  }));\n  const rates = taxBreakdown.map(t => t.rate).filter(r => r !== null);\n\n  const iban = text(block(settlement, 'PayeePartyCreditorFinancialAccount'), 'IBANID');\n\n  return {\n    invoice_number: text(doc, 'ID'),\n    type_code: text(doc, 'TypeCode'),            // 380 invoice, 381 credit note, 384 correction ...\n    invoice_date: isoDate(text(block(doc, 'IssueDateTime'), 'DateTimeString')),\n    due_date: isoDate(text(block(block(settlement, 'SpecifiedTradePaymentTerms'), 'DueDateDateTime'), 'DateTimeString')),\n    // collapse line breaks and double spaces, so the same supplier is always written the same way\n    supplier_name: (text(seller, 'Name') || '').replace(/\\s+/g, ' ').trim() || null,\n    ust_id: text(seller, 'ID', 'schemeID=\"VA\"'),      // USt-IdNr.\n    tax_number: text(seller, 'ID', 'schemeID=\"FC\"'),  // Steuernummer (allowed instead of USt-IdNr.)\n    iban: iban ? iban.replace(/\\s+/g, '').toUpperCase() : null,   // \"DE12 1234 ...\" -> \"DE121234...\"\n    currency,\n    netto: text(totals, 'TaxBasisTotalAmount'),\n    mwst: taxTotal,\n    brutto: text(totals, 'GrandTotalAmount'),\n    vat_rates: [...new Set(rates)].sort((a, b) => b - a),\n    tax_breakdown: taxBreakdown,\n  };\n}\n\nconst out = [];\nfor (const item of $input.all()) {\n  const j = item.json;\n  const base = { file_name: j.file_name, source_branch: 'xml' };\n  try {\n    if (!j.xml) throw new Error('no XML on this item');\n    out.push({ json: { ...base, ...parseCii(j.xml), parse_error: null } });\n  } catch (e) {\n    out.push({ json: { ...base, parse_error: e.message } });\n  }\n}\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        -208
+      ],
+      "id": "166e4c5e-f8e9-452e-8af3-bd66f46c3980",
+      "name": "Parse invoice XML"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "invoices",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1792,
+        -64
+      ],
+      "id": "0eaba17e-e953-4391-bbd3-b2cfae4b03bf",
+      "name": "Get existing invoices",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "7jygstwiXPZHjydQ",
+          "name": "Supabase_Rechnung_Pipeline_API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node: \"Validate invoices\"\n// Mode: Run Once for All Items\n//\n// Reads the parsed invoices from the node \"All parsed invoices\" (XML + AI) and the rows that\n// already exist in Supabase from the node \"Get existing invoices\".\n// Adds two fields to every invoice: is_valid (true/false) and reasons (list).\n//\n// Rules (decided 21 Dec 2026):\n//  1. Netto + MwSt = Brutto (1 cent tolerance for rounding)\n//  2. VAT rate is 19 % or 7 %; 0 % only with an exemption category (Z, E, AE, K, G, O)\n//  3. IBAN, if present, has a valid checksum\n//  4. Required: invoice number, supplier, invoice date, Brutto;\n//     USt-IdNr. or Steuernummer unless it is a small invoice (Brutto <= 250 EUR);\n//     a USt-IdNr. must look like one (DE + 9 digits; other EU: 2 letters + 2-12 characters)\n//     and must not be the IBAN (added 21 Dec 2026 after the AI put an IBAN into ust_id)\n//  5. Not a duplicate: same supplier + invoice number already in the database\n//     or earlier in this same batch\n//\n// Extra flag (added 21 Dec 2026): already_in_review = true when an invoice that\n// fails the checks is already waiting in review_queue (status 'open').\n// Those are only logged, not added to the review queue a second time.\n\nconst PARSE_NODE = 'All parsed invoices';   // Merge node: XML branch + AI branch\nconst DB_NODE = 'Get existing invoices';\nconst REVIEW_NODE = 'Get open reviews';\nconst EXEMPT_CATEGORIES = ['Z', 'E', 'AE', 'K', 'G', 'O'];\nconst SMALL_INVOICE_LIMIT = 250;\n\n// supplier + invoice number, written the same way every time\nfunction dupKey(supplier, number) {\n  const s = (supplier || '').toLowerCase().replace(/\\s+/g, ' ').trim();\n  const n = (number || '').trim();\n  return `${s}|${n}`;\n}\n\n// IBAN check (ISO 13616, mod 97)\nfunction ibanIsValid(iban) {\n  const s = iban.replace(/\\s+/g, '').toUpperCase();\n  if (!/^[A-Z]{2}\\d{2}[A-Z0-9]{10,30}$/.test(s)) return false;\n  const moved = s.slice(4) + s.slice(0, 4);\n  const digits = moved.replace(/[A-Z]/g, c => String(c.charCodeAt(0) - 55));\n  let rest = 0;\n  for (const d of digits) rest = (rest * 10 + Number(d)) % 97;\n  return rest === 1;\n}\n\nconst cents = v => Math.round(Number(v) * 100);   // compare money in whole cents\n\n// rows already in the database (an empty table gives one empty item)\nconst seen = new Set(\n  $(DB_NODE).all()\n    .map(i => i.json)\n    .filter(r => r && r.invoice_number)\n    .map(r => dupKey(r.supplier_name, r.invoice_number))\n);\n\n// open review items: supplier + invoice number -> id of the review row\nconst openReviews = new Map();\nfor (const r of $(REVIEW_NODE).all().map(i => i.json)) {\n  if (!r || !r.id) continue;\n  let data = r.extracted_data;\n  if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { data = null; } }\n  if (data && data.invoice_number && data.supplier_name) {\n    openReviews.set(dupKey(data.supplier_name, data.invoice_number), r.id);\n  }\n}\n\nconst out = [];\nfor (const item of $(PARSE_NODE).all()) {\n  const inv = item.json;\n  const reasons = [];\n\n  if (inv.parse_error) {\n    reasons.push('parse_error');\n  } else {\n    // rule 4: required fields\n    if (!inv.invoice_number) reasons.push('missing_invoice_number');\n    if (!inv.supplier_name) reasons.push('missing_supplier');\n    if (!inv.invoice_date) reasons.push('missing_invoice_date');\n    if (inv.brutto === null || inv.brutto === undefined || inv.brutto === '') reasons.push('missing_brutto');\n    const small = inv.brutto !== null && Math.abs(Number(inv.brutto)) <= SMALL_INVOICE_LIMIT;\n    if (!inv.ust_id && !inv.tax_number && !small) reasons.push('missing_ust_id');\n    if (inv.ust_id) {\n      const u = String(inv.ust_id).replace(/\\s+/g, '').toUpperCase();\n      const looksRight = u.startsWith('DE') ? /^DE\\d{9}$/.test(u) : /^[A-Z]{2}[A-Z0-9]{2,12}$/.test(u);\n      const isIban = inv.iban && u === String(inv.iban).replace(/\\s+/g, '').toUpperCase();\n      if (!looksRight || isIban) reasons.push('invalid_ust_id');\n    }\n\n    // rule 1: totals\n    if (inv.netto !== null && inv.mwst !== null && inv.brutto !== null) {\n      if (Math.abs(cents(inv.netto) + cents(inv.mwst) - cents(inv.brutto)) > 1) {\n        reasons.push('netto_plus_mwst_ne_brutto');\n      }\n    }\n\n    // rule 2: VAT rates\n    for (const t of inv.tax_breakdown || []) {\n      const okStandard = t.rate === 19 || t.rate === 7;\n      const okExempt = t.rate === 0 && EXEMPT_CATEGORIES.includes(t.category);\n      if (!okStandard && !okExempt) { reasons.push('vat_rate_not_19_or_7'); break; }\n    }\n\n    // rule 3: IBAN\n    if (inv.iban && !ibanIsValid(inv.iban)) reasons.push('invalid_iban_checksum');\n\n    // rule 5: duplicates (database + this batch)\n    if (inv.invoice_number && inv.supplier_name) {\n      const key = dupKey(inv.supplier_name, inv.invoice_number);\n      if (seen.has(key)) reasons.push('duplicate_invoice_number');\n      seen.add(key);\n    }\n  }\n\n  const isValid = reasons.length === 0;\n  const reviewId = isValid ? null\n    : (openReviews.get(dupKey(inv.supplier_name, inv.invoice_number)) ?? null);\n  out.push({ json: {\n    ...inv,\n    is_valid: isValid,\n    reasons,\n    already_in_review: reviewId !== null,\n    existing_review_id: reviewId,\n  } });\n}\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        -64
+      ],
+      "id": "af0e0b23-dd63-409d-9156-20ec3178d920",
+      "name": "Validate invoices"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bc7736c8-6f43-413d-a49d-ede37a15408d",
+              "leftValue": "={{ $json.is_valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2464,
+        -64
+      ],
+      "id": "a671aa4d-9f9e-4de5-bf97-4446f8ead14e",
+      "name": "Is valid?"
+    },
+    {
+      "parameters": {
+        "tableId": "invoices",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "invoice_number",
+              "fieldValue": "={{ $json.invoice_number }}"
+            },
+            {
+              "fieldId": "supplier_name",
+              "fieldValue": "={{ $json.supplier_name }}"
+            },
+            {
+              "fieldId": "ust_id",
+              "fieldValue": "={{ $json.ust_id }}"
+            },
+            {
+              "fieldId": "tax_number",
+              "fieldValue": "={{ $json.tax_number }}"
+            },
+            {
+              "fieldId": "type_code",
+              "fieldValue": "={{ $json.type_code }}"
+            },
+            {
+              "fieldId": "iban",
+              "fieldValue": "={{ $json.iban }}"
+            },
+            {
+              "fieldId": "invoice_date",
+              "fieldValue": "={{ $json.invoice_date }}"
+            },
+            {
+              "fieldId": "due_date",
+              "fieldValue": "={{ $json.due_date }}"
+            },
+            {
+              "fieldId": "currency",
+              "fieldValue": "={{ $json.currency }}"
+            },
+            {
+              "fieldId": "netto",
+              "fieldValue": "={{ $json.netto }}"
+            },
+            {
+              "fieldId": "mwst",
+              "fieldValue": "={{ $json.mwst }}"
+            },
+            {
+              "fieldId": "brutto",
+              "fieldValue": "={{ $json.brutto }}"
+            },
+            {
+              "fieldId": "vat_rates",
+              "fieldValue": "={{ $json.vat_rates }}"
+            },
+            {
+              "fieldId": "source_branch",
+              "fieldValue": "={{ $json.source_branch }}"
+            },
+            {
+              "fieldId": "file_name",
+              "fieldValue": "={{ $json.file_name }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2688,
+        -256
+      ],
+      "id": "b209b9d3-1d89-4ee5-aac5-bf168bfeed62",
+      "name": "Save valid invoice",
+      "credentials": {
+        "supabaseApi": {
+          "id": "7jygstwiXPZHjydQ",
+          "name": "Supabase_Rechnung_Pipeline_API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "review_queue",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "file_name",
+              "fieldValue": "={{ $json.file_name }}"
+            },
+            {
+              "fieldId": "source_branch",
+              "fieldValue": "={{ $json.source_branch }}"
+            },
+            {
+              "fieldId": "reasons",
+              "fieldValue": "={{ $json.reasons }}"
+            },
+            {
+              "fieldId": "extracted_data",
+              "fieldValue": "={{ $json }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2912,
+        128
+      ],
+      "id": "9b94342c-3471-47bf-8a87-ac1df7f52005",
+      "name": "Send to review",
+      "credentials": {
+        "supabaseApi": {
+          "id": "7jygstwiXPZHjydQ",
+          "name": "Supabase_Rechnung_Pipeline_API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "run_log",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "file_name",
+              "fieldValue": "={{ $json.file_name }}"
+            },
+            {
+              "fieldId": "source_branch",
+              "fieldValue": "={{ $json.source_branch }}"
+            },
+            {
+              "fieldId": "result",
+              "fieldValue": "stored"
+            },
+            {
+              "fieldId": "invoice_id",
+              "fieldValue": "={{ $json.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2912,
+        -256
+      ],
+      "id": "5688554b-d94e-4c59-be0d-c18c9196e26f",
+      "name": "Log stored",
+      "credentials": {
+        "supabaseApi": {
+          "id": "7jygstwiXPZHjydQ",
+          "name": "Supabase_Rechnung_Pipeline_API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "run_log",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "file_name",
+              "fieldValue": "={{ $json.file_name }}"
+            },
+            {
+              "fieldId": "source_branch",
+              "fieldValue": "={{ $json.source_branch }}"
+            },
+            {
+              "fieldId": "result",
+              "fieldValue": "review"
+            },
+            {
+              "fieldId": "reasons",
+              "fieldValue": "={{ $json.reasons }}"
+            },
+            {
+              "fieldId": "review_id",
+              "fieldValue": "={{ $json.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        3136,
+        128
+      ],
+      "id": "c0d366a0-227b-4701-94d7-0eb80bb06cff",
+      "name": "Log review",
+      "credentials": {
+        "supabaseApi": {
+          "id": "7jygstwiXPZHjydQ",
+          "name": "Supabase_Rechnung_Pipeline_API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "review_queue",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "open"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        -64
+      ],
+      "id": "bfcb3791-b922-4560-b6be-54dc1cab1f6c",
+      "name": "Get open reviews",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "7jygstwiXPZHjydQ",
+          "name": "Supabase_Rechnung_Pipeline_API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d1a1a374-ba76-47bd-ad8a-a72306b3e8a3",
+              "leftValue": "={{ $json.already_in_review }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2688,
+        32
+      ],
+      "id": "f0046802-cb63-4786-8066-f1accaa0258c",
+      "name": "Already in review?"
+    },
+    {
+      "parameters": {
+        "tableId": "run_log",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "file_name",
+              "fieldValue": "={{ $json.file_name }}"
+            },
+            {
+              "fieldId": "source_branch",
+              "fieldValue": "={{ $json.source_branch }}"
+            },
+            {
+              "fieldId": "result",
+              "fieldValue": "skipped"
+            },
+            {
+              "fieldId": "reasons",
+              "fieldValue": "={{ $json.reasons }}"
+            },
+            {
+              "fieldId": "review_id",
+              "fieldValue": "={{ $json.existing_review_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2912,
+        -64
+      ],
+      "id": "15c5e5c8-a488-4d09-9eac-ba77c813b0d4",
+      "name": "Log skipped",
+      "credentials": {
+        "supabaseApi": {
+          "id": "7jygstwiXPZHjydQ",
+          "name": "Supabase_Rechnung_Pipeline_API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "claude-haiku-4-5-20251001"
+        },
+        "text": "You are reading a German invoice (Rechnung). Extract the fields below and answer with ONE JSON object only, no text before or after it.\n\nRules:\n- Copy every value exactly as it is printed on the invoice. Do NOT correct anything: if the total looks wrong, the IBAN looks wrong, or a tax rate looks unusual, return it exactly as printed. A separate step checks the values.\n- Write amounts with a dot as decimal separator and no thousands separator: \"1.234,56 €\" becomes \"1234.56\".\n- Write dates as YYYY-MM-DD: \"07.03.2026\" becomes \"2026-03-07\".\n- Write the IBAN without spaces.\n- If a field is not on the invoice, use null.\n\nJSON fields:\n{\n  \"invoice_number\": string or null,      // Rechnungsnummer\n  \"invoice_date\": string or null,        // Rechnungsdatum, YYYY-MM-DD\n  \"due_date\": string or null,            // Fällig am / Zahlungsziel, YYYY-MM-DD\n  \"supplier_name\": string or null,       // the company that issued the invoice\n  \"ust_id\": string or null,              // USt-IdNr.: country code + digits, e.g. DE123456789. Only if a USt-IdNr. is printed. Never put the IBAN or a bank number here.\n  \"tax_number\": string or null,          // Steuernummer, only if printed\n  \"iban\": string or null,\n  \"currency\": string,                    // usually \"EUR\"\n  \"netto\": string or null,               // Summe netto\n  \"mwst\": string or null,                // total VAT amount (all rates together)\n  \"brutto\": string or null,              // Rechnungsbetrag brutto\n  \"tax_breakdown\": [                     // one entry per VAT rate printed on the invoice\n    { \"rate\": number, \"category\": \"S\" }  // category: \"S\" normal VAT, \"E\" if the invoice says the amount is VAT-exempt\n  ]\n}",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        -16
+      ],
+      "id": "0473080b-3bc1-4c29-93b0-ce569d517481",
+      "name": "Read PDF with Claude",
+      "credentials": {
+        "anthropicApi": {
+          "id": "Cn1BVUntgChmwIx3",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1104,
+        240
+      ],
+      "id": "a527c706-35b0-4750-b43d-9345b65469d0",
+      "name": "Combine file + AI answer"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node: \"Parse AI output\"\n// Mode: Run Once for All Items\n//\n// Input:  items from the Merge node \"Combine file + AI answer\"\n//         (file_name from the If node + Claude's answer from the Anthropic node)\n// Output: the same fields as \"Parse invoice XML\", with source_branch = 'ai',\n//         so both branches can be merged and checked by the same validation step.\n\n// find Claude's text answer, whatever shape the Anthropic node returns\nfunction findText(j) {\n  if (!j) return null;\n  if (typeof j.text === 'string') return j.text;\n  if (Array.isArray(j.content)) {\n    const t = j.content.find(c => c && c.type === 'text' && typeof c.text === 'string');\n    if (t) return t.text;\n  }\n  if (typeof j.content === 'string') return j.content;\n  if (typeof j.output === 'string') return j.output;\n  if (j.message) return findText(j.message);\n  // last resort: the first string anywhere that contains a JSON object\n  for (const v of Object.values(j)) {\n    if (typeof v === 'string' && v.includes('{')) return v;\n    if (v && typeof v === 'object') { const t = findText(v); if (t) return t; }\n  }\n  return null;\n}\n\nfunction toJson(text) {\n  const cleaned = text.replace(/```(?:json)?/gi, '').trim();     // remove ```json fences\n  const start = cleaned.indexOf('{');\n  const end = cleaned.lastIndexOf('}');\n  if (start === -1 || end === -1) throw new Error('no JSON object in the AI answer');\n  return JSON.parse(cleaned.slice(start, end + 1));\n}\n\nconst amount = v => (v === null || v === undefined || v === '' ? null : String(v).trim());\nconst clean = s => (typeof s === 'string' ? s.replace(/\\s+/g, ' ').trim() : null) || null;\n\nconst out = [];\nfor (const item of $input.all()) {\n  const j = item.json;\n  const base = { file_name: j.file_name, source_branch: 'ai', model: j.model ?? null };\n  try {\n    const text = findText(j);\n    if (!text) throw new Error('no text answer from the AI node');\n    const d = toJson(text);\n    const breakdown = Array.isArray(d.tax_breakdown)\n      ? d.tax_breakdown.map(t => ({ rate: t.rate === null ? null : Number(t.rate), category: t.category || 'S' }))\n      : [];\n    out.push({ json: {\n      ...base,\n      invoice_number: clean(d.invoice_number),\n      type_code: '380',                                  // plain PDFs: treated as normal invoices\n      invoice_date: d.invoice_date || null,\n      due_date: d.due_date || null,\n      supplier_name: clean(d.supplier_name),\n      ust_id: clean(d.ust_id),\n      tax_number: clean(d.tax_number),\n      iban: d.iban ? String(d.iban).replace(/\\s+/g, '').toUpperCase() : null,\n      currency: d.currency || 'EUR',\n      netto: amount(d.netto),\n      mwst: amount(d.mwst),\n      brutto: amount(d.brutto),\n      vat_rates: [...new Set(breakdown.map(t => t.rate).filter(r => r !== null))].sort((a, b) => b - a),\n      tax_breakdown: breakdown,\n      parse_error: null,\n    } });\n  } catch (e) {\n    out.push({ json: { ...base, parse_error: e.message } });\n  }\n}\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        32
+      ],
+      "id": "6f6bec31-2a35-40d5-b44d-2a097b470cec",
+      "name": "Parse AI output"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1568,
+        -64
+      ],
+      "id": "7f984c36-7e7c-495b-af83-1a7c9075a770",
+      "name": "All parsed invoices"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract embedded XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract embedded XML": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Parse invoice XML",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read PDF with Claude",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Combine file + AI answer",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Parse invoice XML": {
+      "main": [
+        [
+          {
+            "node": "All parsed invoices",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Get existing invoices": {
+      "main": [
+        [
+          {
+            "node": "Get open reviews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate invoices": {
+      "main": [
+        [
+          {
+            "node": "Is valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is valid?": {
+      "main": [
+        [
+          {
+            "node": "Save valid invoice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Already in review?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save valid invoice": {
+      "main": [
+        [
+          {
+            "node": "Log stored",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to review": {
+      "main": [
+        [
+          {
+            "node": "Log review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log stored": {
+      "main": [
+        []
+      ]
+    },
+    "Get open reviews": {
+      "main": [
+        [
+          {
+            "node": "Validate invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already in review?": {
+      "main": [
+        [
+          {
+            "node": "Log skipped",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send to review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read PDF with Claude": {
+      "main": [
+        [
+          {
+            "node": "Combine file + AI answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine file + AI answer": {
+      "main": [
+        [
+          {
+            "node": "Parse AI output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI output": {
+      "main": [
+        [
+          {
+            "node": "All parsed invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All parsed invoices": {
+      "main": [
+        [
+          {
+            "node": "Get existing invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2bae9e43-c46f-4a7f-b444-d54e1d011b71",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "046878d97e97b55154680da0ccd585c123321c1261466fe1b965ad1b39d3a153"
+  },
+  "nodeGroups": [],
+  "id": "ALxhAr2iw8JGcIoE",
+  "tags": []
+}

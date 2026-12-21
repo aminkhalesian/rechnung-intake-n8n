@@ -1,0 +1,897 @@
+[
+  {
+    "file": "A01_RE-2026-5333.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-5333",
+    "invoice_date": "2026-03-07",
+    "due_date": "2026-03-21",
+    "supplier_name": "Lindenhof Catering GmbH",
+    "buyer_name": "Blauwal Software AG",
+    "ust_id": "DE313500298",
+    "iban": "DE65370400442801823908",
+    "currency": "EUR",
+    "netto": "778.00",
+    "mwst": "143.38",
+    "brutto": "921.38",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A02_RE-2026-2139.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-2139",
+    "invoice_date": "2026-09-04",
+    "due_date": "2026-09-18",
+    "supplier_name": "Havelblick Bürobedarf GmbH",
+    "buyer_name": "Sonnenhof Hotel GmbH",
+    "ust_id": "DE786579303",
+    "iban": "DE60100100109697354961",
+    "currency": "EUR",
+    "netto": "3711.60",
+    "mwst": "705.20",
+    "brutto": "4416.80",
+    "mwst_rates": [
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A03_RE-2026-6977.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-6977",
+    "invoice_date": "2026-05-03",
+    "due_date": "2026-05-17",
+    "supplier_name": "Havelblick Bürobedarf GmbH",
+    "buyer_name": "Kranich Architekten PartG",
+    "ust_id": "DE786579303",
+    "iban": "DE60100100109697354961",
+    "currency": "EUR",
+    "netto": "1737.50",
+    "mwst": "319.03",
+    "brutto": "2056.53",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A04_RE-2026-8573.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-8573",
+    "invoice_date": "2026-06-07",
+    "due_date": "2026-06-21",
+    "supplier_name": "Nordlicht Druck & Medien KG",
+    "buyer_name": "Blauwal Software AG",
+    "ust_id": "DE890779946",
+    "iban": "DE97100100109963334018",
+    "currency": "EUR",
+    "netto": "1652.00",
+    "mwst": "311.00",
+    "brutto": "1963.00",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A05_RE-2026-1525.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-1525",
+    "invoice_date": "2026-11-23",
+    "due_date": "2026-12-07",
+    "supplier_name": "Oderland Logistik GmbH",
+    "buyer_name": "Blauwal Software AG",
+    "ust_id": "DE582334538",
+    "iban": "DE32370400444733616459",
+    "currency": "EUR",
+    "netto": "461.00",
+    "mwst": "76.07",
+    "brutto": "537.07",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A06_RE-2026-8517.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-8517",
+    "invoice_date": "2026-05-03",
+    "due_date": "2026-05-17",
+    "supplier_name": "Lindenhof Catering GmbH",
+    "buyer_name": "Sonnenhof Hotel GmbH",
+    "ust_id": "DE313500298",
+    "iban": "DE65370400442801823908",
+    "currency": "EUR",
+    "netto": "471.00",
+    "mwst": "75.09",
+    "brutto": "546.09",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A07_RE-2026-9085.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-9085",
+    "invoice_date": "2026-03-08",
+    "due_date": "2026-03-22",
+    "supplier_name": "Nordlicht Druck & Medien KG",
+    "buyer_name": "Blauwal Software AG",
+    "ust_id": "DE890779946",
+    "iban": "DE97100100109963334018",
+    "currency": "EUR",
+    "netto": "352.00",
+    "mwst": "58.00",
+    "brutto": "410.00",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A08_RE-2026-8668.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-8668",
+    "invoice_date": "2026-02-05",
+    "due_date": "2026-02-19",
+    "supplier_name": "Spreewerk Elektrotechnik GmbH",
+    "buyer_name": "Mustermann Consulting GmbH",
+    "ust_id": "DE395310485",
+    "iban": "DE20120300001958682846",
+    "currency": "EUR",
+    "netto": "614.60",
+    "mwst": "116.77",
+    "brutto": "731.37",
+    "mwst_rates": [
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A09_RE-2026-2827.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-2827",
+    "invoice_date": "2026-11-24",
+    "due_date": "2026-12-08",
+    "supplier_name": "Brandenburger Bauprofi GmbH",
+    "buyer_name": "Mustermann Consulting GmbH",
+    "ust_id": "DE334760738",
+    "iban": "DE23120300009703905715",
+    "currency": "EUR",
+    "netto": "276.00",
+    "mwst": "29.40",
+    "brutto": "305.40",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A10_RE-2026-9317.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-9317",
+    "invoice_date": "2026-03-15",
+    "due_date": "2026-03-29",
+    "supplier_name": "Brandenburger Bauprofi GmbH",
+    "buyer_name": "Sonnenhof Hotel GmbH",
+    "ust_id": "DE334760738",
+    "iban": "DE23120300009703905715",
+    "currency": "EUR",
+    "netto": "192.00",
+    "mwst": "33.60",
+    "brutto": "225.60",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A11_RE-2026-9689.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-9689",
+    "invoice_date": "2026-11-17",
+    "due_date": "2026-12-01",
+    "supplier_name": "Spreewerk Elektrotechnik GmbH",
+    "buyer_name": "Blauwal Software AG",
+    "ust_id": "DE395310485",
+    "iban": "DE20120300001958682846",
+    "currency": "EUR",
+    "netto": "1335.00",
+    "mwst": "110.13",
+    "brutto": "1445.13",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A12_RE-2026-6038.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-6038",
+    "invoice_date": "2026-08-01",
+    "due_date": "2026-08-15",
+    "supplier_name": "Havelblick Bürobedarf GmbH",
+    "buyer_name": "Blauwal Software AG",
+    "ust_id": "DE786579303",
+    "iban": "DE60100100109697354961",
+    "currency": "EUR",
+    "netto": "1420.00",
+    "mwst": "269.80",
+    "brutto": "1689.80",
+    "mwst_rates": [
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A13_RE-2026-2133.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-2133",
+    "invoice_date": "2026-04-19",
+    "due_date": "2026-05-03",
+    "supplier_name": "Kiefernweg IT-Service UG",
+    "buyer_name": "Mustermann Consulting GmbH",
+    "ust_id": "DE553035110",
+    "iban": "DE73100100101127978094",
+    "currency": "EUR",
+    "netto": "1487.00",
+    "mwst": "282.53",
+    "brutto": "1769.53",
+    "mwst_rates": [
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A14_RE-2026-9835.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-9835",
+    "invoice_date": "2026-11-16",
+    "due_date": "2026-11-30",
+    "supplier_name": "Nordlicht Druck & Medien KG",
+    "buyer_name": "Kranich Architekten PartG",
+    "ust_id": "DE890779946",
+    "iban": "DE97100100109963334018",
+    "currency": "EUR",
+    "netto": "184.20",
+    "mwst": "26.36",
+    "brutto": "210.56",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A15_RE-2026-6539.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-6539",
+    "invoice_date": "2026-07-22",
+    "due_date": "2026-08-05",
+    "supplier_name": "Kiefernweg IT-Service UG",
+    "buyer_name": "Blauwal Software AG",
+    "ust_id": "DE553035110",
+    "iban": "DE73100100101127978094",
+    "currency": "EUR",
+    "netto": "117.79",
+    "mwst": "18.42",
+    "brutto": "136.21",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A16_RE-2026-4750.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-4750",
+    "invoice_date": "2026-10-08",
+    "due_date": "2026-10-22",
+    "supplier_name": "Havelblick Bürobedarf GmbH",
+    "buyer_name": "Kranich Architekten PartG",
+    "ust_id": "DE786579303",
+    "iban": "DE60100100109697354961",
+    "currency": "EUR",
+    "netto": "1319.00",
+    "mwst": "250.61",
+    "brutto": "1569.61",
+    "mwst_rates": [
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A17_RE-2026-8744.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-8744",
+    "invoice_date": "2026-06-03",
+    "due_date": "2026-06-17",
+    "supplier_name": "Spreewerk Elektrotechnik GmbH",
+    "buyer_name": "Mustermann Consulting GmbH",
+    "ust_id": "DE395310485",
+    "iban": "DE20120300001958682846",
+    "currency": "EUR",
+    "netto": "153.79",
+    "mwst": "28.14",
+    "brutto": "181.93",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A18_RE-2026-7939.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-7939",
+    "invoice_date": "2026-07-07",
+    "due_date": "2026-07-21",
+    "supplier_name": "Kiefernweg IT-Service UG",
+    "buyer_name": "Sonnenhof Hotel GmbH",
+    "ust_id": "DE553035110",
+    "iban": "DE73100100101127978094",
+    "currency": "EUR",
+    "netto": "319.00",
+    "mwst": "60.61",
+    "brutto": "379.61",
+    "mwst_rates": [
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "A19_RE-2026-6977.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-6977",
+    "invoice_date": "2026-08-28",
+    "due_date": "2026-09-11",
+    "supplier_name": "Havelblick Bürobedarf GmbH",
+    "buyer_name": "Sonnenhof Hotel GmbH",
+    "ust_id": "DE786579303",
+    "iban": "DE60100100109697354961",
+    "currency": "EUR",
+    "netto": "279.50",
+    "mwst": "53.11",
+    "brutto": "332.61",
+    "mwst_rates": [
+      "19"
+    ],
+    "expected_validation": "fail",
+    "expected_reasons": [
+      "duplicate_invoice_number"
+    ]
+  },
+  {
+    "file": "A20_RE-2026-9085.pdf",
+    "group": "A_zugferd_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-9085",
+    "invoice_date": "2026-02-08",
+    "due_date": "2026-02-22",
+    "supplier_name": "Nordlicht Druck & Medien KG",
+    "buyer_name": "Blauwal Software AG",
+    "ust_id": "DE890779946",
+    "iban": "DE97100100109963334018",
+    "currency": "EUR",
+    "netto": "77.89",
+    "mwst": "11.50",
+    "brutto": "89.39",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "fail",
+    "expected_reasons": [
+      "duplicate_invoice_number"
+    ]
+  },
+  {
+    "file": "B01_RE-2026-6138_scan.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": true,
+    "invoice_number": "RE-2026-6138",
+    "invoice_date": "2026-08-10",
+    "due_date": "2026-08-24",
+    "supplier_name": "Oderland Logistik GmbH",
+    "buyer_name": "Blauwal Software AG",
+    "ust_id": "DE582334538",
+    "iban": "DE32370400444733616459",
+    "currency": "EUR",
+    "netto": "2046.00",
+    "mwst": "385.86",
+    "brutto": "2441.86",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "fail",
+    "expected_reasons": [
+      "netto_plus_mwst_ne_brutto"
+    ]
+  },
+  {
+    "file": "B02_RE-2026-4853_scan.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": true,
+    "invoice_number": "RE-2026-4853",
+    "invoice_date": "2026-01-17",
+    "due_date": "2026-01-31",
+    "supplier_name": "Elbtal Reinigungsservice GmbH",
+    "buyer_name": "Kranich Architekten PartG",
+    "ust_id": null,
+    "iban": "DE92120300008293453178",
+    "currency": "EUR",
+    "netto": "265.90",
+    "mwst": "22.20",
+    "brutto": "288.10",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "fail",
+    "expected_reasons": [
+      "missing_ust_id"
+    ]
+  },
+  {
+    "file": "B03_RE-2026-3144.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-3144",
+    "invoice_date": "2026-10-03",
+    "due_date": "2026-10-17",
+    "supplier_name": "Kiefernweg IT-Service UG",
+    "buyer_name": "Mustermann Consulting GmbH",
+    "ust_id": "DE553035110",
+    "iban": "DE73100100101127978094",
+    "currency": "EUR",
+    "netto": "677.00",
+    "mwst": "119.99",
+    "brutto": "796.99",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "B04_RE-2026-2638.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-2638",
+    "invoice_date": "2026-06-25",
+    "due_date": "2026-07-09",
+    "supplier_name": "Brandenburger Bauprofi GmbH",
+    "buyer_name": "Sonnenhof Hotel GmbH",
+    "ust_id": "DE334760738",
+    "iban": "DE23120300009703905715",
+    "currency": "EUR",
+    "netto": "55.56",
+    "mwst": "6.24",
+    "brutto": "61.80",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "B05_RE-2026-3584.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-3584",
+    "invoice_date": "2026-09-09",
+    "due_date": "2026-09-23",
+    "supplier_name": "Spreewerk Elektrotechnik GmbH",
+    "buyer_name": "Kranich Architekten PartG",
+    "ust_id": "DE395310485",
+    "iban": "DE20120300001958682846",
+    "currency": "EUR",
+    "netto": "269.80",
+    "mwst": "51.26",
+    "brutto": "321.06",
+    "mwst_rates": [
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "B06_RE-2026-3200_scan.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": true,
+    "invoice_number": "RE-2026-3200",
+    "invoice_date": "2026-10-26",
+    "due_date": "2026-11-09",
+    "supplier_name": "Elbtal Reinigungsservice GmbH",
+    "buyer_name": "Blauwal Software AG",
+    "ust_id": null,
+    "iban": "DE92120300008293453178",
+    "currency": "EUR",
+    "netto": "668.00",
+    "mwst": "126.92",
+    "brutto": "794.92",
+    "mwst_rates": [
+      "19"
+    ],
+    "expected_validation": "fail",
+    "expected_reasons": [
+      "missing_ust_id"
+    ]
+  },
+  {
+    "file": "B07_RE-2026-9280_scan.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": true,
+    "invoice_number": "RE-2026-9280",
+    "invoice_date": "2026-05-10",
+    "due_date": "2026-05-24",
+    "supplier_name": "Spreewerk Elektrotechnik GmbH",
+    "buyer_name": "Kranich Architekten PartG",
+    "ust_id": "DE395310485",
+    "iban": "DE20120300001958682846",
+    "currency": "EUR",
+    "netto": "1058.00",
+    "mwst": "195.26",
+    "brutto": "1253.26",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "B08_RE-2026-8239.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-8239",
+    "invoice_date": "2026-11-14",
+    "due_date": "2026-11-28",
+    "supplier_name": "Havelblick Bürobedarf GmbH",
+    "buyer_name": "Mustermann Consulting GmbH",
+    "ust_id": "DE786579303",
+    "iban": "DE60100100109697354961",
+    "currency": "EUR",
+    "netto": "268.40",
+    "mwst": "25.32",
+    "brutto": "393.72",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "fail",
+    "expected_reasons": [
+      "netto_plus_mwst_ne_brutto"
+    ]
+  },
+  {
+    "file": "B09_RE-2026-8041.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-8041",
+    "invoice_date": "2026-02-23",
+    "due_date": "2026-03-09",
+    "supplier_name": "Havelblick Bürobedarf GmbH",
+    "buyer_name": "Mustermann Consulting GmbH",
+    "ust_id": "DE786579303",
+    "iban": "DE60100100109697354961",
+    "currency": "EUR",
+    "netto": "358.60",
+    "mwst": "61.05",
+    "brutto": "420.65",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "fail",
+    "expected_reasons": [
+      "netto_plus_mwst_ne_brutto"
+    ]
+  },
+  {
+    "file": "B10_RE-2026-2684.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-2684",
+    "invoice_date": "2026-06-26",
+    "due_date": "2026-07-10",
+    "supplier_name": "Havelblick Bürobedarf GmbH",
+    "buyer_name": "Blauwal Software AG",
+    "ust_id": "DE786579303",
+    "iban": "DE60100100109697354961",
+    "currency": "EUR",
+    "netto": "455.00",
+    "mwst": "72.80",
+    "brutto": "527.80",
+    "mwst_rates": [
+      "16"
+    ],
+    "expected_validation": "fail",
+    "expected_reasons": [
+      "vat_rate_not_19_or_7"
+    ]
+  },
+  {
+    "file": "B11_RE-2026-7755.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-7755",
+    "invoice_date": "2026-10-24",
+    "due_date": "2026-11-07",
+    "supplier_name": "Lindenhof Catering GmbH",
+    "buyer_name": "Sonnenhof Hotel GmbH",
+    "ust_id": "DE313500298",
+    "iban": "DE65370400442801823908",
+    "currency": "EUR",
+    "netto": "788.90",
+    "mwst": "139.10",
+    "brutto": "928.00",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "B12_RE-2026-8711.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-8711",
+    "invoice_date": "2026-06-26",
+    "due_date": "2026-07-10",
+    "supplier_name": "Havelblick Bürobedarf GmbH",
+    "buyer_name": "Kranich Architekten PartG",
+    "ust_id": "DE786579303",
+    "iban": "DE60100100109697354961",
+    "currency": "EUR",
+    "netto": "3751.99",
+    "mwst": "700.28",
+    "brutto": "4452.27",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "B13_RE-2026-2638_scan.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": true,
+    "invoice_number": "RE-2026-2638",
+    "invoice_date": "2026-08-12",
+    "due_date": "2026-08-26",
+    "supplier_name": "Brandenburger Bauprofi GmbH",
+    "buyer_name": "Kranich Architekten PartG",
+    "ust_id": "DE334760738",
+    "iban": "DE23120300009703905715",
+    "currency": "EUR",
+    "netto": "337.79",
+    "mwst": "63.10",
+    "brutto": "400.89",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "fail",
+    "expected_reasons": [
+      "duplicate_invoice_number"
+    ]
+  },
+  {
+    "file": "B14_RE-2026-8119.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-8119",
+    "invoice_date": "2026-11-17",
+    "due_date": "2026-12-01",
+    "supplier_name": "Brandenburger Bauprofi GmbH",
+    "buyer_name": "Blauwal Software AG",
+    "ust_id": "DE334760738",
+    "iban": "DE23120300009703905315",
+    "currency": "EUR",
+    "netto": "1302.70",
+    "mwst": "247.51",
+    "brutto": "1550.21",
+    "mwst_rates": [
+      "19"
+    ],
+    "expected_validation": "fail",
+    "expected_reasons": [
+      "invalid_iban_checksum"
+    ]
+  },
+  {
+    "file": "B15_RE-2026-5173.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-5173",
+    "invoice_date": "2026-10-17",
+    "due_date": "2026-10-31",
+    "supplier_name": "Lindenhof Catering GmbH",
+    "buyer_name": "Sonnenhof Hotel GmbH",
+    "ust_id": "DE313500298",
+    "iban": "DE65370400442801823008",
+    "currency": "EUR",
+    "netto": "452.00",
+    "mwst": "39.80",
+    "brutto": "491.80",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "fail",
+    "expected_reasons": [
+      "invalid_iban_checksum"
+    ]
+  },
+  {
+    "file": "B16_RE-2026-8711.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-8711",
+    "invoice_date": "2026-01-17",
+    "due_date": "2026-01-31",
+    "supplier_name": "Havelblick Bürobedarf GmbH",
+    "buyer_name": "Sonnenhof Hotel GmbH",
+    "ust_id": "DE786579303",
+    "iban": "DE60100100109697354961",
+    "currency": "EUR",
+    "netto": "526.60",
+    "mwst": "95.61",
+    "brutto": "622.21",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "fail",
+    "expected_reasons": [
+      "duplicate_invoice_number"
+    ]
+  },
+  {
+    "file": "B17_RE-2026-7888.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-7888",
+    "invoice_date": "2026-05-17",
+    "due_date": "2026-05-31",
+    "supplier_name": "Lindenhof Catering GmbH",
+    "buyer_name": "Mustermann Consulting GmbH",
+    "ust_id": "DE313500298",
+    "iban": "DE65370400442801823908",
+    "currency": "EUR",
+    "netto": "418.50",
+    "mwst": "48.98",
+    "brutto": "467.48",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "B18_RE-2026-6279.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-6279",
+    "invoice_date": "2026-10-19",
+    "due_date": "2026-11-02",
+    "supplier_name": "Oderland Logistik GmbH",
+    "buyer_name": "Kranich Architekten PartG",
+    "ust_id": "DE582334538",
+    "iban": "DE32370400444733616459",
+    "currency": "EUR",
+    "netto": "285.30",
+    "mwst": "31.17",
+    "brutto": "316.47",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  },
+  {
+    "file": "B19_RE-2026-2389_scan.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": true,
+    "invoice_number": "RE-2026-2389",
+    "invoice_date": "2026-08-22",
+    "due_date": "2026-09-05",
+    "supplier_name": "Elbtal Reinigungsservice GmbH",
+    "buyer_name": "Sonnenhof Hotel GmbH",
+    "ust_id": "DE914763202",
+    "iban": "DE92120300008293453178",
+    "currency": "EUR",
+    "netto": "556.00",
+    "mwst": "69.52",
+    "brutto": "625.52",
+    "mwst_rates": [
+      "7",
+      "16"
+    ],
+    "expected_validation": "fail",
+    "expected_reasons": [
+      "vat_rate_not_19_or_7"
+    ]
+  },
+  {
+    "file": "B20_RE-2026-2193.pdf",
+    "group": "B_plain_pdf_synthetic",
+    "scanned_look": false,
+    "invoice_number": "RE-2026-2193",
+    "invoice_date": "2026-04-22",
+    "due_date": "2026-05-06",
+    "supplier_name": "Lindenhof Catering GmbH",
+    "buyer_name": "Mustermann Consulting GmbH",
+    "ust_id": "DE313500298",
+    "iban": "DE65370400442801823908",
+    "currency": "EUR",
+    "netto": "936.99",
+    "mwst": "165.43",
+    "brutto": "1102.42",
+    "mwst_rates": [
+      "7",
+      "19"
+    ],
+    "expected_validation": "pass",
+    "expected_reasons": []
+  }
+]
