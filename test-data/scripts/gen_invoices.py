@@ -36,8 +36,21 @@ def broken_iban(iban):
     return iban[:i] + d + iban[i + 1:]
 
 
+def ust_check_digit(first8):
+    # German USt-IdNr. check digit, ISO 7064 MOD 11,10 (as published by the BZSt)
+    product = 10
+    for ch in first8:
+        total = (int(ch) + product) % 10 or 10
+        product = (2 * total) % 11
+    check = 11 - product
+    return 0 if check == 10 else check
+
+
 def ust_id():
-    return "DE" + str(random.randint(100000000, 999999999))
+    # draw 9 digits as before (keeps the random sequence, so all other data stays identical),
+    # then replace the last digit with the real check digit (changed 23 Dec 2026)
+    digits = str(random.randint(100000000, 999999999))
+    return "DE" + digits[:8] + str(ust_check_digit(digits[:8]))
 
 
 SUPPLIERS = [

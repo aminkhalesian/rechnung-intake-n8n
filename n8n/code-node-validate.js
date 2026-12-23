@@ -12,7 +12,13 @@
 //  4. Required: invoice number, supplier, invoice date, Brutto;
 //     USt-IdNr. or Steuernummer unless it is a small invoice (Brutto <= 250 EUR);
 //     a USt-IdNr. must look like one (DE + 9 digits; other EU: 2 letters + 2-12 characters)
-//     and must not be the IBAN (added 21 Dec 2026 after the AI put an IBAN into ust_id)
+//     and must not be the IBAN (added 21 Dec 2026 after the AI put an IBAN into ust_id);
+//     a German USt-IdNr. must also pass its check digit, ISO 7064 MOD 11,10
+//     (added 23 Dec 2026 after a LinkedIn comment: a misread digit keeps the DE + 9 format)
+//
+// Normalisation (added 23 Dec 2026): a German Steuernummer never starts with letters.
+// If the AI put a USt-IdNr. (country code + digits) into tax_number, it is moved to ust_id
+// before the checks run, so the USt-IdNr. checks apply to it.
 //  5. Not a duplicate: same supplier + invoice number already in the database
 //     or earlier in this same batch
 //
@@ -44,6 +50,20 @@ function ibanIsValid(iban) {
   return rest === 1;
 }
 
+// German USt-IdNr. check digit (ISO 7064 MOD 11,10, as published by the BZSt)
+function deUstCheckDigitOk(u) {
+  if (!/^DE\d{9}$/.test(u)) return false;
+  let product = 10;
+  for (const ch of u.slice(2, 10)) {
+    let total = (Number(ch) + product) % 10;
+    if (total === 0) total = 10;
+    product = (2 * total) % 11;
+  }
+  let check = 11 - product;
+  if (check === 10) check = 0;
+  return check === Number(u[10]);
+}
+
 const cents = v => Math.round(Number(v) * 100);   // compare money in whole cents
 
 // rows already in the database (an empty table gives one empty item)
@@ -67,8 +87,19 @@ for (const r of $(REVIEW_NODE).all().map(i => i.json)) {
 
 const out = [];
 for (const item of $(PARSE_NODE).all()) {
-  const inv = item.json;
+  const inv = { ...item.json };
   const reasons = [];
+
+  // normalisation: USt-IdNr. found in the Steuernummer field
+  if (inv.tax_number && /^[A-Z]{2}/i.test(String(inv.tax_number).trim())) {
+    if (!inv.ust_id) {
+      inv.ust_id = String(inv.tax_number).replace(/\s+/g, '').toUpperCase();
+      inv.tax_number = null;
+      inv.ust_id_moved_from_tax_number = true;
+    } else {
+      reasons.push('invalid_tax_number');
+    }
+  }
 
   if (inv.parse_error) {
     reasons.push('parse_error');
@@ -85,6 +116,7 @@ for (const item of $(PARSE_NODE).all()) {
       const looksRight = u.startsWith('DE') ? /^DE\d{9}$/.test(u) : /^[A-Z]{2}[A-Z0-9]{2,12}$/.test(u);
       const isIban = inv.iban && u === String(inv.iban).replace(/\s+/g, '').toUpperCase();
       if (!looksRight || isIban) reasons.push('invalid_ust_id');
+      else if (u.startsWith('DE') && !deUstCheckDigitOk(u)) reasons.push('ust_id_check_digit_failed');
     }
 
     // rule 1: totals

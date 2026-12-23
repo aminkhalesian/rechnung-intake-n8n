@@ -43,3 +43,6 @@ Across groups A and B, 27 invoices should pass and 13 should fail (A: 18 pass, 2
 - `scripts/gen_invoices.py`: regenerates groups A and B (seeded, so the output is reproducible).
 - `scripts/extract_xml.py`: pulls the embedded XML and key fields out of ZUGFeRD PDFs.
 - `scripts/check.py`: re-checks that the XML matches the ground truth and that the expected validation reasons are consistent.
+
+
+**Update 23 Dec 2026:** the synthetic USt-IdNr. now carry a valid check digit (ISO 7064 MOD 11,10). Only the last digit of each USt-IdNr. changed; everything else is identical to the first version (same seed). The official corpus samples are unchanged; 18 of them use placeholder USt-IdNr. that fail the check.
